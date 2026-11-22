@@ -1102,6 +1102,9 @@ select.acct-input { cursor: pointer; }
 .chat-tools { position: absolute; right: 14px; top: -16px; z-index: 3; display: none; padding: 2px; gap: 1px; border: 1px solid var(--line); border-radius: calc(8px * var(--rk)); background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 .chat-msg:hover .chat-tools, .chat-tools.open, .chat-tools:focus-within { display: flex; }
 .chat-tools button { display: grid; place-items: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: calc(6px * var(--rk)); background: transparent; color: var(--muted); cursor: pointer; }
+.chat-tools .shift-only { display: none; }
+.shift-held .chat-tools .shift-only { display: grid; }
+.chat-tools button.danger:hover { background: #f23f42; color: #fff; }
 .chat-tools button:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
 .ico-w { display: grid; place-items: center; }
 .chat-menu { position: absolute; right: 14px; top: 16px; z-index: 4; min-width: 190px; padding: 6px; border: 1px solid var(--line); border-radius: calc(8px * var(--rk)); background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
@@ -4929,6 +4932,39 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     /* ---- custom sites ---- */
     var CACHE_KEY = 'whiskered-custom-sites';
     function siteOf(id) { return SITES.find(function (x) { return x.id === id; }); }
+    var HID_KEY = 'whiskered-hidden-sites';
+    function applyHidden(rows, late) {
+      var changed = false;
+      (rows || []).forEach(function (r) {
+        var st = r && siteOf(r.slug);
+        if (!st || st.custom) return;
+        var pn = document.getElementById('panel-' + st.id);
+        if (pn) pn.remove();
+        SITES.splice(SITES.indexOf(st), 1);
+        changed = true;
+      });
+      if (changed && late) {
+        buildWebsitesView(); updateSiteCounts();
+        document.querySelectorAll('.content-panel').forEach(updatePanelMeta);
+      }
+    }
+    function refreshHidden() {
+      return Account.api('/rest/v1/hidden_sites?select=slug').then(function (rows) {
+        try { localStorage.setItem(HID_KEY, JSON.stringify(rows || [])); } catch (e) {}
+        applyHidden(rows, true);
+      });
+    }
+    function removeSite(cs, msg) {
+      Dialog.confirm('Delete the site "' + cs.label + '" and all its links for everyone?', 'Delete site').then(function (yes) {
+        if (!yes) return;
+        var chain = Account.api('/rest/v1/link_edits?kind=eq.site&target=eq.' + encodeURIComponent(cs.id), { method: 'DELETE' }, true)
+          .then(function () { return Account.api('/rest/v1/site_overrides?slug=eq.' + encodeURIComponent(cs.id), { method: 'DELETE' }, true).catch(function () {}); });
+        if (cs.custom) chain = chain.then(function () { return Account.api('/rest/v1/custom_sites?id=eq.' + cs.dbId, { method: 'DELETE' }, true); }).then(function () { return Promise.all([refresh(), refreshSites()]); });
+        else chain = chain.then(function () { return Account.api('/rest/v1/hidden_sites', { method: 'POST', body: { slug: cs.id }, headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } }, true); }).then(refreshHidden);
+        chain.then(function () { setMode('websites'); })
+          .catch(function (e) { var m = e.message || 'Could not delete that site.'; if (msg) msg.textContent = m; else Dialog.alert(m); });
+      });
+    }
     function toSite(r) { return { id: r.slug, label: r.label, icon: (r.label || '?').charAt(0).toUpperCase(), tagline: r.tagline || '', description: r.description || '', custom: true, dbId: r.id }; }
     function makePanel(site) {
       var sec = make('section', 'content-panel');
@@ -4990,6 +5026,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         if (!Account.remote) return;
         refresh().catch(function () {});
         refreshSites().catch(function () {});
+        refreshHidden().catch(function () {});
         refreshOverrides().catch(function () {});
         refreshOrders().catch(function () {});
       },
@@ -5009,6 +5046,12 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         try { rows = JSON.parse(localStorage.getItem(OV_KEY) || '[]') || []; } catch (e) {}
         if (rows.length) applyOverrides(rows);
       },
+      applyCachedHidden: function () {
+        if (!Account.remote) return;
+        var rows = [];
+        try { rows = JSON.parse(localStorage.getItem(HID_KEY) || '[]') || []; } catch (e) {}
+        applyHidden(rows, false);
+      },
       applyCachedSites: function () {
         if (!Account.remote) return;
         var rows = [];
@@ -5020,6 +5063,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
           makePanel(st);
         });
       },
+      deleteSite: removeSite,
       siteForm: function () {
         var f = make('form', 'admin-bar');
         f.autocomplete = 'off';
@@ -5095,19 +5139,9 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
           });
           f.appendChild(ed);
         }
-        if (cs && cs.custom) {
+        if (cs) {
           var del = make('button', 'admin-danger', 'Delete site'); del.type = 'button';
-          del.addEventListener('click', function () {
-            Dialog.confirm('Delete the site "' + cs.label + '" and all its links for everyone?', 'Delete site').then(function (yes) {
-              if (!yes) return;
-              Account.api('/rest/v1/link_edits?kind=eq.site&target=eq.' + encodeURIComponent(target), { method: 'DELETE' }, true)
-                .then(function () { return Account.api('/rest/v1/site_overrides?slug=eq.' + encodeURIComponent(target), { method: 'DELETE' }, true).catch(function () {}); })
-                .then(function () { return Account.api('/rest/v1/custom_sites?id=eq.' + cs.dbId, { method: 'DELETE' }, true); })
-                .then(function () { return Promise.all([refresh(), refreshSites()]); })
-                .then(function () { setMode('websites'); })
-                .catch(function (e) { msg.textContent = e.message || 'Could not delete that site.'; });
-            });
-          });
+          del.addEventListener('click', function () { removeSite(cs, msg); });
           f.appendChild(del);
         }
         f.appendChild(msg);
@@ -6017,7 +6051,8 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
       more: '<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
       pin: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',
       copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
-      trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
+      trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+      id: '<path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/>'
     };
     function icon(name, filled) {
       var sp = document.createElement('span'); sp.className = 'ico-w';
@@ -6136,7 +6171,8 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         var pids = rows.filter(function (r) { return r.poll_id; }).map(function (r) { return r.poll_id; });
         var inn = '=in.(' + pids.join(',') + ')';
         var pReq = pids.length ? Promise.all([Account.api('/rest/v1/admin_polls?select=*&id' + inn, {}, true), Account.api('/rest/v1/admin_poll_votes?select=*&poll_id' + inn, {}, true)]) : Promise.resolve([[], []]);
-        var rReq = rows.length ? Account.api('/rest/v1/admin_chat_reactions?select=*&message_id=in.(' + rows.map(function (r) { return r.id; }).join(',') + ')', {}, true).catch(function () { return []; }) : Promise.resolve([]);
+        var rUrl = '/rest/v1/admin_chat_reactions?select=*&message_id=in.(' + rows.map(function (r) { return r.id; }).join(',') + ')';
+        var rReq = rows.length ? Account.api(rUrl + '&order=created_at.asc', {}, true).catch(function () { return Account.api(rUrl, {}, true); }).catch(function () { return []; }) : Promise.resolve([]);
         return Promise.all([pReq, rReq, loadPeople(rows.concat(rows._extra))]).then(function (x) { return [rows, x[0][0] || [], x[0][1] || [], x[1] || []]; });
       }).then(function (res) {
         if (mySeq !== chatSeq) return;
@@ -6144,7 +6180,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         var rows = res[0], polls = {}, votes = {}, reacts = {};
         res[1].forEach(function (p) { polls[p.id] = p; });
         res[2].forEach(function (v) { (votes[v.poll_id] = votes[v.poll_id] || []).push(v); });
-        res[3].forEach(function (x) {
+        res[3].slice().sort(function (a, b) { return a.created_at && b.created_at ? (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0) : 0; }).forEach(function (x) {
           var arr = reacts[x.message_id] = reacts[x.message_id] || [], g = null;
           for (var i = 0; i < arr.length; i++) if (arr[i].emoji === x.emoji) g = arr[i];
           if (!g) arr.push(g = { emoji: x.emoji, users: [] });
@@ -6241,6 +6277,18 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
           tbtn('react', 'Add Reaction', function () { menuFor = null; reactFor = reactFor === r.id ? null : r.id; loadChat(false, true); });
           if (mine && r.body && !r.poll_id) tbtn('edit', 'Edit', function () { menuFor = null; editingId = r.id; loadChat(false, true); });
           tbtn('reply', 'Reply', function () { menuFor = null; setReply(r); loadChat(false, true); });
+          function doPin() { rpc('pin_chat_message', { msg_id: r.id, do_pin: !r.pinned_by }).then(function () { loadChat(false, true); loadPins(); }).catch(function (e) { Dialog.alert(e.message || 'Could not pin that.'); }); }
+          function doDelete() {
+            var req = r.poll_id ? Account.api('/rest/v1/admin_polls?id=eq.' + r.poll_id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, true)
+              : Account.api('/rest/v1/admin_chat?id=eq.' + r.id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, true);
+            req.then(function () { if (replyTo && replyTo.id === r.id) setReply(null); loadChat(false, true); }).catch(function (e) { Dialog.alert(e.message || 'Could not delete that.'); });
+          }
+          var canDelete = Account.isOwner() || mine || (r.is_bot && r.requested_by && r.requested_by.toLowerCase() === me);
+          var sh;
+          sh = tbtn('pin', r.pinned_by ? 'Unpin Message' : 'Pin Message', doPin); sh.classList.add('shift-only');
+          if (r.body && !onlyImages(r.body)) { sh = tbtn('copy', 'Copy Text', function () { copyText(r.body); }); sh.classList.add('shift-only'); }
+          sh = tbtn('id', 'Copy Message ID', function () { copyText(String(r.id)); }); sh.classList.add('shift-only');
+          if (canDelete) { sh = tbtn('trash', 'Delete Message', doDelete); sh.classList.add('shift-only', 'danger'); }
           tbtn('more', 'More', function () { menuFor = menuFor === r.id ? null : r.id; loadChat(false, true); });
           li.appendChild(tools);
           if (menuFor === r.id) {
@@ -6250,7 +6298,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
               b.addEventListener('click', function (e) { e.stopPropagation(); menuFor = null; fn(); });
               menu.appendChild(b);
             }
-            mitem(r.pinned_by ? 'Unpin Message' : 'Pin Message', 'pin', function () { rpc('pin_chat_message', { msg_id: r.id, do_pin: !r.pinned_by }).then(function () { loadChat(false, true); loadPins(); }).catch(function (e) { Dialog.alert(e.message || 'Could not pin that.'); }); });
+            mitem(r.pinned_by ? 'Unpin Message' : 'Pin Message', 'pin', doPin);
             if (r.body && onlyImages(r.body)) {
               var gifUrl = imgEmbedSrc(r.body.trim().split(/\s+/)[0]);
               mitem(favIndex(gifUrl) >= 0 ? 'Unfavorite GIF' : 'Favorite GIF', 'star', function () { toggleFav(gifUrl, gifUrl).then(function () { loadChat(false, true); }).catch(function (e) { Dialog.alert(e.message || 'Could not save that.'); }); });
@@ -6260,13 +6308,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
               mitem(favIndex(gkey) >= 0 ? 'Unfavorite GIF' : 'Favorite GIF', 'star', function () { toggleFav(gkey, gkey).then(function () { loadChat(false, true); }).catch(function (e) { Dialog.alert(e.message || 'Could not save that.'); }); });
             }
             if (r.body && !onlyImages(r.body)) mitem('Copy Text', 'copy', function () { copyText(r.body); loadChat(false, true); });
-            if (Account.isOwner() || mine || (r.is_bot && r.requested_by && r.requested_by.toLowerCase() === me)) {
-              mitem('Delete Message', 'trash', function () {
-                var req = r.poll_id ? Account.api('/rest/v1/admin_polls?id=eq.' + r.poll_id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, true)
-                  : Account.api('/rest/v1/admin_chat?id=eq.' + r.id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, true);
-                req.then(function () { if (replyTo && replyTo.id === r.id) setReply(null); loadChat(false, true); }).catch(function (e) { Dialog.alert(e.message || 'Could not delete that.'); });
-              }, true);
-            }
+            if (canDelete) mitem('Delete Message', 'trash', doDelete, true);
             li.appendChild(menu);
           }
           list.appendChild(li);
@@ -6292,6 +6334,12 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     }
     var loadPinsHook = function () {};
     function loadPins() { loadPinsHook(); }
+    (function () {
+      function setShift(on) { document.documentElement.classList.toggle('shift-held', on); }
+      document.addEventListener('keydown', function (e) { if (e.key === 'Shift') setShift(true); });
+      document.addEventListener('keyup', function (e) { if (e.key === 'Shift') setShift(false); });
+      window.addEventListener('blur', function () { setShift(false); });
+    })();
     function leaveChat() { dividerFrom = null; lastTopId = 0; editingId = null; reactFor = null; menuFor = null; }
     function refreshTab(stick) {
       var view = document.getElementById('admin-view');
@@ -7067,6 +7115,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     Notices.init();
     applyPrefs();
     Links.applyCachedSites();
+    Links.applyCachedHidden();
     Links.applyCachedOrder();
     enhancePanels();
     Links.applyCachedOverrides();
