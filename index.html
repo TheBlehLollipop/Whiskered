@@ -140,7 +140,7 @@ body.hide-welcome-guidance .how-to-use { display: none; }
   counter-increment: nav;
   display: flex; align-items: center; gap: 12px; width: 100%;
   padding: 12px 14px; border: 2px solid transparent; border-radius: calc(14px * var(--rk));
-  background: transparent; color: var(--muted);
+  background: transparent; color: color-mix(in srgb, var(--text) 78%, var(--muted));
   font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-align: left; cursor: pointer;
   transition: background .15s, color .15s, transform .2s var(--pop);
 }
@@ -186,16 +186,26 @@ body.hide-welcome-guidance .how-to-use { display: none; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 2px var(--ink), 0 0 0 7px transparent; } }
 .site-title {
   margin: 18px 0 0;
-  font-size: clamp(58px, 12vw, 148px); font-weight: 800; line-height: .86; letter-spacing: -.05em;
+  font-size: clamp(48px, 9vw, 112px); font-weight: 800; line-height: .9; letter-spacing: -.05em;
 }
 .site-title em {
-  display: inline-block; margin: 18px 0 0 4px;
+  display: block; width: fit-content; margin: 16px 0 0 6px;
   padding: 6px 16px 8px; border: 2px solid var(--ink); border-radius: calc(12px * var(--rk));
   background: var(--accent); color: var(--on-accent); box-shadow: calc(4px * var(--shk)) calc(4px * var(--shk)) 0 var(--hard);
   font-size: clamp(18px, 2.4vw, 28px); font-style: normal; font-weight: 700; letter-spacing: -.02em;
   transform: rotate(-2deg);
 }
-.site-subtitle { margin-top: 26px; max-width: 46ch; font-size: 19px; color: var(--muted); }
+.site-subtitle { margin-top: 22px; max-width: 46ch; font-size: 19px; color: var(--muted); }
+.hero-search {
+  display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; margin-top: 22px; padding: 14px 16px;
+  background: var(--surface); color: var(--muted); border: 2px solid var(--ink); border-radius: calc(16px * var(--rk));
+  box-shadow: calc(4px * var(--shk)) calc(4px * var(--shk)) 0 var(--hard); font: 600 16px inherit; text-align: left; cursor: text;
+  transition: transform .2s var(--pop), box-shadow .2s var(--ease);
+}
+.hero-search:hover { transform: translate(-2px, -2px); box-shadow: calc(6px * var(--shk)) calc(6px * var(--shk)) 0 var(--hard); color: var(--text); }
+.hero-search .ico { width: 20px; height: 20px; }
+.hero-search span { flex: 1; }
+.hero-search kbd { font: 700 12px var(--mono); padding: 2px 8px; border: 2px solid var(--ink); border-radius: 8px; background: var(--surface-2); color: var(--text); }
 
 .home-mode-buttons { display: contents; }
 .home-mode-btn {
@@ -217,6 +227,8 @@ body.hide-welcome-guidance .how-to-use { display: none; }
   font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase;
 }
 .mode-count:empty { display: none; }
+.mode-peek { margin-top: 10px; font: 700 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; opacity: .75; line-height: 1.5; }
+.mode-peek:empty { display: none; }
 
 .side-widget {
   padding: 22px; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--r);
@@ -237,6 +249,10 @@ body.hide-welcome-guidance .how-to-use { display: none; }
 }
 .widget-item:hover .widget-item-icon { background: var(--surface); color: var(--text); }
 .widget-news p { font-size: 15px; line-height: 1.45; margin: 8px 0 12px; }
+.widget-news .news-item + .news-item { border-top: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); padding-top: 10px; }
+.widget-news .news-item p { margin: 6px 0 10px; }
+.widget-news .news-item p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.widget-news .news-item:last-child p { margin-bottom: 12px; }
 .widget-link {
   border: 0; background: none; padding: 0; cursor: pointer;
   font-weight: 700; font-size: 14px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px;
@@ -515,6 +531,22 @@ body.hide-welcome-guidance .how-to-use { display: none; }
 }
 .customize-close:hover, .changelog-close:hover { background: var(--accent); color: var(--on-accent); transform: rotate(90deg); }
 .customize-section { padding: 14px 0; border-top: 2px dashed var(--line); }
+.customize-tabs { display: flex; gap: 6px; margin: 4px 0 6px; overflow-x: auto; scrollbar-width: none; }
+.customize-tabs::-webkit-scrollbar { display: none; }
+.customize-tab {
+  flex: 1 0 auto; padding: 8px 12px; border: 2px solid var(--ink); border-radius: calc(999px * var(--rk)); background: var(--surface-2);
+  font: 700 13px inherit; color: var(--text); cursor: pointer; white-space: nowrap; transition: background .15s, transform .15s var(--pop);
+}
+.customize-tab:hover { transform: translateY(-1px); }
+.customize-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.customize-panel[data-ctab-active="look"] .customize-section[data-ctab]:not([data-ctab="look"]),
+.customize-panel[data-ctab-active="shape"] .customize-section[data-ctab]:not([data-ctab="shape"]),
+.customize-panel[data-ctab-active="text"] .customize-section[data-ctab]:not([data-ctab="text"]),
+.customize-panel[data-ctab-active="bg"] .customize-section[data-ctab]:not([data-ctab="bg"]),
+.customize-panel[data-ctab-active="behavior"] .customize-section[data-ctab]:not([data-ctab="behavior"]) { display: none; }
+.customize-tab-foot { padding: 10px 0 2px; border-top: 2px dashed var(--line); }
+.reset-link { background: none; border: 0; padding: 4px 0; color: var(--muted); font: 600 13px inherit; text-decoration: underline; cursor: pointer; }
+.reset-link:hover { color: var(--text); }
 .customize-label { display: block; margin-bottom: 10px; font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .option-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .option-row.segmented .choice-chip { flex: 1; }
@@ -777,7 +809,7 @@ body[data-wallpaper="theme"] .content-area::before { background: var(--text); }
 .hero-badge { transform: rotate(-2deg); }
 
 /* paw bullets */
-.topbar-link::before { content: "\1F43E"; font: 12px/1 sans-serif; opacity: .8; filter: grayscale(1) contrast(1.1); }
+.topbar-link::before { content: "\1F43E"; font: 14px/1 sans-serif; opacity: 1; filter: grayscale(.2) brightness(1.25); }
 .topbar-link.active::before { filter: none; opacity: 1; }
 .widget-item:hover { transform: translateY(-2px) rotate(-1.5deg); }
 .lc-go { font-size: 0; }
@@ -855,6 +887,12 @@ body[data-wallpaper="theme"] .content-area::before { background: var(--text); }
 .customize-pill .ico { width: 1.1em; height: 1.1em; }
 .customize-pill { margin-top: 0; }
 .side-account-row .side-tool { width: 100%; }
+.side-tools:not(.side-account-row) .side-tool-icon { flex: 1 1 0; }
+.side-primary { background: var(--accent); color: var(--on-accent); box-shadow: calc(3px * var(--shk)) calc(3px * var(--shk)) 0 var(--hard); padding: 12px 14px; font-size: 14px; }
+.side-primary:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.08); }
+.side-primary .acct-initial { background: var(--surface); color: var(--text); }
+.customize-pill { border: 0 !important; background: transparent !important; padding: 6px 10px !important; font-size: 12px; font-weight: 600; color: var(--muted); gap: 6px; }
+.customize-pill:hover { color: var(--text); background: var(--soft) !important; }
 .acct-initial { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 2px solid var(--ink); font-size: 12px; font-weight: 800; text-transform: uppercase; }
 .acct-initial[hidden] { display: none; }
 .has-img { background-size: cover; background-position: center; background-repeat: no-repeat; color: transparent; }
@@ -1187,8 +1225,9 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
 .admin-mv .ico { width: 14px; height: 14px; stroke-width: 2.8; }
 .link-card .admin-move { margin: auto 8px auto 0; }
 .itchio-placeholder-btn .admin-move { position: absolute; top: 8px; left: 8px; z-index: 2; }
-.sortable { cursor: grab; }
-.sortable.dragging { opacity: .4; }
+.sortable { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-lifted { box-shadow: 0 16px 34px rgba(0, 0, 0, .4) !important; scale: 1.03; }
+html.is-sorting, html.is-sorting * { cursor: grabbing !important; }
 .admin-wrap { margin: 0 0 18px; }
 .admin-wrap > .admin-bar { margin-bottom: 8px; }
 .admin-orderbox { flex-direction: column; align-items: stretch; margin-bottom: 0; }
@@ -1328,6 +1367,56 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
 .shelf-card.dragging { opacity: .92; transform: rotate(3deg) scale(1.04); box-shadow: 0 18px 36px rgba(0,0,0,.45); cursor: grabbing; }
 .shelf-ph { flex: none; border: 2px dashed var(--line); border-radius: calc(18px * var(--rk)); opacity: .7; }
 .games-shelf.favs .shelf-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* ---- Motion layer: smooth animation everywhere ---------------
+   Uses the independent `scale` / `translate` properties so it never fights the existing hover transforms.
+   Reduced motion (the Customize switch, or the device setting) turns all of it off. */
+html { scroll-behavior: smooth; }
+.content-area { transition: margin-left .3s var(--ease); }
+body, .topbar, .content-area, .side-widget, .customize-panel, .find-box, .how-to-use, .home-mode-btn, .sites-card, .link-card, .choice-chip, .topbar-link, .side-tool, .customize-pill, .theme-card, .support-card, .team-card {
+  transition-property: background-color, color, border-color, box-shadow, transform, translate, scale, opacity, margin-left, visibility;
+  transition-duration: .3s; transition-timing-function: var(--ease);
+}
+/* press feedback on every button-like control */
+button:not(:disabled):not(.switch):active, [role="button"]:active, .choice-chip:active, .theme-card:active, .sites-card:active, .link-card:active, .widget-item:active { scale: .965; transition-duration: .1s; }
+button:not(:disabled), .choice-chip, .widget-item, .sites-card, .link-card, .theme-card, .side-tool, .customize-pill { transition: transform .22s var(--pop), translate .22s var(--pop), scale .15s var(--ease), background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), box-shadow .22s var(--ease), opacity .2s var(--ease); }
+/* soft lift on cards and tiles that only had a colour change */
+.support-card:hover, .team-card:hover, .about-card:hover, .side-widget:hover, .shelf-card:hover { translate: 0 -3px; }
+.support-card, .team-card, .about-card, .side-widget, .shelf-card { transition: translate .25s var(--pop), box-shadow .25s var(--ease), background-color .2s var(--ease); }
+/* inputs: ring and border fade in instead of snapping */
+input, textarea, select { transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease); }
+a { transition: color .2s var(--ease), opacity .2s var(--ease), text-decoration-color .2s var(--ease); }
+/* cards and tiles arrive one after another when a page opens */
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .genre-chip, .games-chips > *) { animation: rise .5s var(--ease) backwards; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(1) { animation-delay: .04s; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(2) { animation-delay: .08s; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(3) { animation-delay: .12s; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(4) { animation-delay: .16s; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(5) { animation-delay: .2s; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(6) { animation-delay: .24s; }
+.page-entering :is(.home-mode-btn, .side-widget, .how-to-use, .sites-card, .link-card, .shelf-card, .support-card, .team-card, .about-card, .cred-item, .games-chips > *):nth-child(n+7) { animation-delay: .28s; }
+/* the sidebar's links slide in once on load */
+.topbar-nav .topbar-link { animation: rise .45s var(--ease) backwards; }
+.topbar-nav .topbar-link:nth-child(2) { animation-delay: .05s; }
+.topbar-nav .topbar-link:nth-child(3) { animation-delay: .1s; }
+/* popups: the box scales in with the dimmed background */
+@keyframes boxIn { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+.find-overlay.open .find-box { animation: boxIn .22s var(--ease) backwards; }
+.customize-overlay.open .customize-panel { animation: boxIn .28s var(--ease) backwards; }
+.find-overlay { transition-duration: .22s; }
+.customize-overlay { transition-duration: .25s; }
+/* search results, customize tabs, lists that fill in later */
+@keyframes itemIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.find-item, .support-item, .changelog-entry, .cl-items > li { animation: itemIn .28s var(--ease) backwards; }
+.customize-section[data-ctab] { animation: itemIn .3s var(--ease) backwards; }
+.customize-tab { transition: background-color .2s var(--ease), color .2s var(--ease), transform .2s var(--pop), scale .15s var(--ease); }
+/* switches and chips glide between states */
+.switch, .switch::after, .switch::before { transition: background-color .25s var(--ease), transform .25s var(--pop), left .25s var(--pop), border-color .2s var(--ease); }
+.choice-chip[aria-pressed="true"], .choice-chip.active { transition-duration: .25s; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+}
 </style>
 
 </head>
@@ -1380,10 +1469,10 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     </div>
     <div class="side-tools">
       <button type="button" id="side-theme" class="side-tool side-tool-icon" aria-label="Switch between light and dark theme" title="Light / dark"><span aria-hidden="true" class="theme-glyph"><svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="ico ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span></button>
-      <button type="button" id="side-changelog" class="side-tool"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9.5 12h6M9.5 16h6"/></svg></span> Changelog</button>
+      <button type="button" id="side-changelog" class="side-tool side-tool-icon" aria-label="Changelog" title="Changelog"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9.5 12h6M9.5 16h6"/></svg></span></button>
     </div>
     <div class="side-tools side-account-row">
-      <button type="button" id="side-account" class="side-tool" aria-haspopup="dialog" aria-controls="account-overlay"><span aria-hidden="true" class="acct-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg></span> <span class="acct-initial" id="acct-initial" aria-hidden="true" hidden></span><span class="acct-label" id="acct-label">Log in</span></button>
+      <button type="button" id="side-account" class="side-tool side-primary" aria-haspopup="dialog" aria-controls="account-overlay"><span aria-hidden="true" class="acct-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg></span> <span class="acct-initial" id="acct-initial" aria-hidden="true" hidden></span><span class="acct-label" id="acct-label">Log in</span></button>
     </div>
     <button id="open-customize" class="customize-pill" type="button" aria-haspopup="dialog" aria-controls="customize-overlay" aria-label="Customize"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="pill-label">Customize</span></button>
     <p class="side-online" id="side-online" hidden role="status" aria-live="polite"><span class="online-dot" aria-hidden="true"></span><span id="side-online-text"></span></p>
@@ -1410,12 +1499,21 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
 
       <div class="customize-sticky-preview" aria-hidden="true"><span class="pv-btn">Preview</span><span class="pv-card">Sticker card</span><span class="pv-link">link</span></div>
 
-      <div class="customize-section">
-        <label class="customize-label">Themes</label>
-        <div class="theme-grid" id="theme-grid"></div>
+      <div class="customize-tabs" id="customize-tabs" role="tablist" aria-label="Customize sections">
+        <button type="button" role="tab" class="customize-tab" data-ctab-btn="look">Look</button>
+        <button type="button" role="tab" class="customize-tab" data-ctab-btn="shape">Shape</button>
+        <button type="button" role="tab" class="customize-tab" data-ctab-btn="text">Text</button>
+        <button type="button" role="tab" class="customize-tab" data-ctab-btn="bg">Background</button>
+        <button type="button" role="tab" class="customize-tab" data-ctab-btn="behavior">Behavior</button>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="look">
+        <label class="customize-label">Themes</label>
+        <div class="theme-grid" id="theme-grid"></div>
+        <p class="customize-hint">Themes can override some settings in the other tabs.</p>
+      </div>
+
+      <div class="customize-section" data-ctab="look">
         <label class="customize-label">Mode</label>
         <div class="option-row segmented">
           <button class="choice-chip" type="button" data-mode-choice="light"><span aria-hidden="true" class="chip-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span> Light</button>
@@ -1425,7 +1523,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         <p class="customize-hint" id="mode-hint">Auto follows your device's light / dark setting.</p>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="look">
         <label class="customize-label">Surface</label>
         <div class="option-row segmented">
           <button class="choice-chip" type="button" data-pref="surface" data-value="warm">Warm</button>
@@ -1435,13 +1533,13 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         </div>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="look">
         <label class="customize-label">Accent</label>
         <div class="option-row" id="accent-row"></div>
         <p class="customize-hint" id="accent-hint">Pick a colour, or use the picker for any colour you like.</p>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="shape">
         <label class="customize-label">Corners</label>
         <div class="option-row segmented">
           <button class="choice-chip" type="button" data-pref="corners" data-value="sharp">Sharp</button>
@@ -1450,7 +1548,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         </div>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="shape">
         <label class="customize-label">Shadows</label>
         <div class="option-row segmented">
           <button class="choice-chip" type="button" data-pref="shadow" data-value="flat">Flat</button>
@@ -1459,7 +1557,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         </div>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="text">
         <label class="customize-label">Font</label>
         <div class="option-row">
           <button class="choice-chip" type="button" data-pref="font" data-value="default">Bricolage</button>
@@ -1470,12 +1568,12 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         </div>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="text">
         <label class="customize-label" for="pref-size">Text size</label>
         <div class="range-row"><input id="pref-size" class="customize-range" type="range" min="85" max="130" step="5" data-range="textSize"><output id="pref-size-out" for="pref-size"></output></div>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="shape">
         <label class="customize-label">Spacing</label>
         <div class="option-row segmented">
           <button class="choice-chip" type="button" data-pref="density" data-value="compact">Compact</button>
@@ -1484,7 +1582,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         </div>
       </div>
 
-      <div class="customize-section">
+      <div class="customize-section" data-ctab="bg">
         <label class="customize-label">Background pattern</label>
         <div class="option-row segmented">
           <button class="choice-chip" type="button" data-pref="wallpaper" data-value="paws">Paws</button>
@@ -1496,15 +1594,17 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
         <div class="range-row" style="margin-top:12px"><input id="pref-wall" class="customize-range" type="range" min="0" max="12" step="1" data-range="wallStrength" aria-label="Pattern strength"><output id="pref-wall-out" for="pref-wall"></output></div>
       </div>
 
-      <div class="customize-section switch-row">
+      <div class="customize-section switch-row" data-ctab="behavior">
         <span class="switch-text"><span class="switch-label">Show welcome guidance</span><span class="switch-desc">The "What is Whiskered?" card on the home screen</span></span>
         <button class="switch" type="button" data-toggle="welcome" aria-label="Toggle welcome guidance" aria-pressed="true"></button>
       </div>
 
-      <div class="customize-section switch-row">
+      <div class="customize-section switch-row" data-ctab="behavior">
         <span class="switch-text"><span class="switch-label">Reduce motion</span><span class="switch-desc">Turn off animations and transitions</span></span>
         <button class="switch" type="button" data-toggle="motion" aria-label="Toggle reduced motion" aria-pressed="false"></button>
       </div>
+
+      <div class="customize-tab-foot"><button type="button" class="reset-link" id="reset-tab">Reset this tab</button></div>
 
       <div class="customize-footer">
         <span class="customize-note">Stored in this browser</span>
@@ -1856,18 +1956,21 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
           <span class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>Free to browse &mdash; no sign-up needed</span>
           <h1 class="site-title">Whiskered<em>Purr-fectly curated.</em></h1>
           <p class="site-subtitle">A cat-curated directory of creative platforms and communities</p>
+          <button type="button" id="hero-search" class="hero-search" aria-haspopup="dialog" aria-controls="find-overlay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Search games, genres and sites&hellip;</span><kbd>/</kbd></button>
         </div>
         <div class="home-mode-buttons">
           <button id="btn-itchio" class="home-mode-btn">
             <span class="mode-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 17 6 5l8 5.5a14 14 0 0 1 12 0L34 5l-1 12c1.4 2 2 4 2 6.5C35 31 28 35 20 35S5 31 5 23.5C5 21 5.6 19 7 17Z"/><circle cx="14" cy="22" r="1.6" fill="currentColor" stroke="none"/><circle cx="26" cy="22" r="1.6" fill="currentColor" stroke="none"/><path d="M18.5 26.5h3L20 28.5ZM20 28.5v1.5M20 30c-1.2 1.4-3 1.4-4 .4M20 30c1.2 1.4 3 1.4 4 .4"/><path d="M2 25l7 1M2 29l7-1.5M38 25l-7 1M38 29l-7-1.5"/></svg></span>
             <span class="mode-title">Games</span>
             <span class="mode-desc">Browse games by genre</span>
+            <span id="peek-games" class="mode-peek"></span>
             <span id="count-games" class="mode-count"></span>
           </button>
           <button id="btn-websites" class="home-mode-btn">
             <span class="mode-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="19" r="13.5"/><path d="M7.5 14c8 4 17 4 25 0M6.5 21c9 4 18 4 27 0M11 29c6-3 12-3 18 0M20 5.5c-6 7-6 19 0 27M20 5.5c6 7 6 19 0 27"/><path d="M31 30c4 1 6 4 4 8s-7 2-9 0"/></svg></span>
             <span class="mode-title">Websites</span>
             <span class="mode-desc">Unravel curated platforms &amp; link lists</span>
+            <span id="peek-sites" class="mode-peek"></span>
             <span id="count-sites" class="mode-count"></span>
           </button>
         </div>
@@ -2762,6 +2865,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
   ];
 
   var CHANGELOG = [
+    { badge: 'Site update', text: 'Smoother animations everywhere, a new home page with a search bar, a tabbed Customize menu, and easier reordering for admins.' },
     { badge: 'Updated game', text: 'Silly Billy Remastered is now way more accurate to the original game than it was before!!' }
   ];
 
@@ -3557,10 +3661,9 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
   function animateIn(el) {
     if (!el) return;
     el.classList.add('page-entering');
-    el.addEventListener('animationend', function handler() {
-      el.classList.remove('page-entering');
-      el.removeEventListener('animationend', handler);
-    });
+    /* stays on long enough for the staggered cards inside to finish (the longest one ends at ~0.8s) */
+    clearTimeout(el._enterTimer);
+    el._enterTimer = setTimeout(function () { el.classList.remove('page-entering'); }, 950);
   }
 
   /* ---- Mode switching -------------------------------------- */
@@ -4800,10 +4903,36 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     function keysIn(container, sel) {
       return Array.prototype.filter.call(container.children, function (n) { return n.matches(sel); }).map(keyOf);
     }
+    /* The page already shows the new order, so remember it at once and save in the background
+       (a burst of moves becomes one save). Only views that are not on screen get rebuilt, so
+       nothing flashes or jumps while the admin is still dragging. */
+    var orderTimers = {};
+    function storeOrder(scope, keys) {
+      orders[scope] = keys;
+      var rows = [];
+      try { rows = JSON.parse(localStorage.getItem(ORD_KEY) || '[]') || []; } catch (e) {}
+      var hit = rows.filter(function (r) { return r.scope === scope; })[0];
+      if (hit) hit.items = keys; else rows.push({ scope: scope, items: keys });
+      try { localStorage.setItem(ORD_KEY, JSON.stringify(rows)); } catch (e) {}
+    }
     function saveOrder(scope, keys) {
-      return Account.api('/rest/v1/order_edits?on_conflict=scope',
-        { method: 'POST', body: { scope: scope, items: keys, updated_at: new Date().toISOString() }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }, true)
-        .then(refreshOrders).catch(function (e) { Dialog.alert(e.message || 'Could not save the new order.'); });
+      storeOrder(scope, keys);
+      clearTimeout(orderTimers[scope]);
+      orderTimers[scope] = setTimeout(function () {
+        Account.api('/rest/v1/order_edits?on_conflict=scope',
+          { method: 'POST', body: { scope: scope, items: keys, updated_at: new Date().toISOString() }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }, true)
+          .then(function () {
+            applySiteOrder(); apply();
+            if (scope === 'sites') {
+              var y = window.scrollY; buildWebsitesView(); window.scrollTo(0, y);
+              document.querySelectorAll('.content-panel').forEach(updatePanelMeta);
+            } else if (scope.indexOf('game:') === 0) {
+              var gv = document.getElementById('itchio-genre-view');
+              if (gv && gv.style.display !== 'none') refreshGamesMenu();
+            }
+          })
+          .catch(function (e) { Dialog.alert(e.message || 'Could not save the new order.'); refreshOrders().catch(function () {}); });
+      }, 400);
     }
     function applyOrders(rows) {
       orders = {};
@@ -4823,11 +4952,30 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
       while (n && (!n.matches(sel) || n.hidden || n.style.display === 'none')) n = dir < 0 ? n.previousElementSibling : n.nextElementSibling;
       return n;
     }
+    /* ---- smooth reordering: neighbours slide aside, pointer drag works for mouse and touch ---- */
+    function motionOff() { return document.body && document.body.getAttribute('data-motion') === 'reduced'; }
+    function flip(container, change) {
+      var before = new Map();
+      Array.prototype.forEach.call(container.children, function (k) { before.set(k, k.getBoundingClientRect()); });
+      change();
+      if (motionOff()) return;
+      Array.prototype.forEach.call(container.children, function (k) {
+        var a = before.get(k);
+        if (!a || k.classList.contains('drag-lifted')) return;
+        var b = k.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+        if (!dx && !dy) return;
+        k.style.transition = 'none'; k.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        k.getBoundingClientRect();
+        k.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; k.style.transform = '';
+        setTimeout(function () { if (!k.classList.contains('drag-lifted')) k.style.transition = ''; }, 260);
+      });
+    }
     function shift(el, sel, scope, dir) {
       var t = visibleSibling(el, dir, sel);
       if (!t) return;
-      el.parentNode.insertBefore(el, dir < 0 ? t : t.nextElementSibling);
-      saveOrder(scope, keysIn(el.parentNode, sel));
+      var parent = el.parentNode;
+      flip(parent, function () { parent.insertBefore(el, dir < 0 ? t : t.nextElementSibling); });
+      saveOrder(scope, keysIn(parent, sel));
     }
     function moveBtns(el, sel, scope, axis) {
       var w = make('span', 'admin-move');
@@ -4839,28 +4987,85 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
       return w;
     }
     function sortable(container, sel, scope, axis) {
-      var drag = null;
-      Array.prototype.forEach.call(container.children, function (el) {
-        if (!el.matches(sel)) return;
-        el.draggable = true; el.classList.add('sortable');
-        el.addEventListener('dragstart', function (e) {
-          drag = el; el.classList.add('dragging');
-          if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', keyOf(el)); } catch (x) {} }
-        });
-        el.addEventListener('dragover', function (e) {
-          if (!drag || drag === el) return;
-          e.preventDefault();
-          var r = el.getBoundingClientRect();
-          var after = axis === 'x' ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
-          container.insertBefore(drag, after ? el.nextElementSibling : el);
-        });
-        el.addEventListener('drop', function (e) { e.preventDefault(); });
-        el.addEventListener('dragend', function () {
-          if (!drag) return;
-          drag.classList.remove('dragging'); drag = null;
-          saveOrder(scope, keysIn(container, sel));
-        });
+      if (container._sortable) return;
+      container._sortable = true;
+      var st = null, raf = 0;
+      container.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      container.addEventListener('touchmove', function (e) { if (st && st.active) e.preventDefault(); }, { passive: false });
+      function under() {   // put the card where the pointer is, whatever its place in the list
+        st.card.style.transform = '';
+        var r = st.card.getBoundingClientRect();
+        st.card.style.transform = 'translate(' + (st.x - st.offX - r.left) + 'px,' + (st.y - st.offY - r.top) + 'px)';
+      }
+      function swapUnder() {
+        if (Date.now() < st.lock) return;
+        var kids = Array.prototype.filter.call(container.children, function (n) { return n !== st.card && n.matches(sel) && n.offsetParent !== null; });
+        for (var i = 0; i < kids.length; i++) {
+          var r = kids[i].getBoundingClientRect();
+          if (st.x < r.left || st.x > r.right || st.y < r.top || st.y > r.bottom) continue;
+          var n = kids[i], card = st.card;
+          var forward = !!(card.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
+          flip(container, function () { container.insertBefore(card, forward ? n.nextElementSibling : n); });
+          st.lock = Date.now() + 140;
+          return;
+        }
+      }
+      function tick() {
+        if (!st || !st.active) return;
+        var h = window.innerHeight, v = st.y < 70 ? -(70 - st.y) / 5 : st.y > h - 70 ? (st.y - (h - 70)) / 5 : 0;
+        if (v) window.scrollBy(0, Math.max(-16, Math.min(16, v)));
+        under(); swapUnder();
+        raf = requestAnimationFrame(tick);
+      }
+      function begin() {
+        var r = st.card.getBoundingClientRect();
+        st.active = true; st.offX = st.x - r.left; st.offY = st.y - r.top; st.saved = st.card.style.cssText;
+        st.card.classList.add('drag-lifted');
+        st.card.style.transition = 'scale .15s ease, box-shadow .15s ease';
+        st.card.style.pointerEvents = 'none'; st.card.style.zIndex = '60';
+        if (getComputedStyle(st.card).position === 'static') st.card.style.position = 'relative';
+        document.documentElement.classList.add('is-sorting');
+        tick();
+      }
+      function move(e) {
+        if (!st || e.pointerId !== st.id) return;
+        st.x = e.clientX; st.y = e.clientY;
+        if (!st.active) {
+          var d = Math.abs(e.clientX - st.sx) + Math.abs(e.clientY - st.sy);
+          if (st.touch) { if (d > 10) finish(); return; }
+          if (d < 6) return;
+          begin();
+        }
+      }
+      function finish() {
+        if (!st) return;
+        clearTimeout(st.timer); cancelAnimationFrame(raf);
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', finish); document.removeEventListener('pointercancel', finish);
+        var was = st; st = null;
+        if (!was.active) return;
+        var c = was.card;
+        document.documentElement.classList.remove('is-sorting');
+        c.classList.remove('drag-lifted');
+        var done = function () { c.style.cssText = was.saved; };
+        if (motionOff()) { c.style.transform = ''; done(); }
+        else { c.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), scale .15s ease, box-shadow .15s ease'; c.style.transform = ''; setTimeout(done, 230); }
+        var swallow = function (e) { e.preventDefault(); e.stopPropagation(); };
+        document.addEventListener('click', swallow, true);
+        setTimeout(function () { document.removeEventListener('click', swallow, true); }, 0);
+        var keys = keysIn(container, sel);
+        if (keys.join('\n') !== was.before) saveOrder(scope, keys);
+      }
+      container.addEventListener('pointerdown', function (e) {
+        if (e.button > 0 || st) return;
+        var card = e.target.closest(sel);
+        if (!card || card.parentNode !== container) return;
+        var ctl = e.target.closest('.admin-move, button, input, textarea, select');
+        if (ctl && ctl !== card && card.contains(ctl)) return;
+        st = { card: card, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, active: false, touch: e.pointerType === 'touch', lock: 0, before: keysIn(container, sel).join('\n') };
+        if (st.touch) st.timer = setTimeout(function () { if (st && !st.active) begin(); }, 260);
+        document.addEventListener('pointermove', move); document.addEventListener('pointerup', finish); document.addEventListener('pointercancel', finish);
       });
+      Array.prototype.forEach.call(container.children, function (el) { if (el.matches(sel)) el.classList.add('sortable'); });
     }
 
     /* ---- site edits (name, tagline, description) ---- */
@@ -5257,8 +5462,14 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
       if (!box) return;
       box.textContent = '';
       if (!first) { box.appendChild(make('p', null, 'Nothing new yet.')); return; }
-      box.appendChild(make('span', 'link-badge', first.badge));
-      box.appendChild(make('p', null, first.text));
+      var latest = items().slice(0, 3);
+      if (!latest.length) latest = [first];
+      latest.forEach(function (it) {
+        var row = make('div', 'news-item');
+        row.appendChild(make('span', 'link-badge', it.badge));
+        row.appendChild(make('p', null, it.text));
+        box.appendChild(row);
+      });
     }
 
     function call(req) {
@@ -7122,7 +7333,7 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     buildItchioView();
     var qj = document.getElementById('quick-jump-list');
     if (qj) {
-      SITES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 5).forEach(function (site) {
+      SITES.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 8).forEach(function (site) {
         var li = document.createElement('li');
         var b = document.createElement('button');
         b.type = 'button';
@@ -7141,6 +7352,13 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
       var m = document.getElementById('changelog-modal');
       if (m) { m.style.display = 'flex'; m.style.opacity = '1'; m.style.pointerEvents = 'auto'; }
     });
+    (function () {
+      var pg = document.getElementById('peek-games'), ps = document.getElementById('peek-sites');
+      if (pg) pg.textContent = GENRES.slice(0, 4).map(function (g) { return g.name || g.label || g.title || ''; }).filter(Boolean).join(' \u00B7 ');
+      if (ps) ps.textContent = SITES.slice(0, 4).map(function (x) { return x.label; }).join(' \u00B7 ');
+    })();
+    var heroSearch = document.getElementById('hero-search'), openFind = document.getElementById('open-find');
+    if (heroSearch && openFind) heroSearch.addEventListener('click', function () { openFind.click(); });
     var cg = document.getElementById('count-games');
     if (cg) cg.textContent = GENRES.length + ' genres';
     var ncg = document.getElementById('nav-count-games');
@@ -7430,13 +7648,56 @@ textarea.admin-input { border-radius: calc(16px * var(--rk)); resize: vertical; 
     });
 
     function commitPrefs() { sanitizePrefs(); savePrefs(); applyPrefs(); }
+
+    /* Customize tabs: only one group of settings shows at a time; the last tab is remembered */
+    var CTAB_KEYS = {
+      look: ['themeId', 'mode', 'accent', 'accentCustom', 'surface'],
+      shape: ['corners', 'shadow', 'density'],
+      text: ['font', 'textSize'],
+      bg: ['wallpaper', 'wallStrength'],
+      behavior: ['welcome', 'reducedMotion']
+    };
+    var ctabPanel = customizeOverlay && customizeOverlay.querySelector('.customize-panel');
+    var ctabBtns = ctabPanel ? Array.prototype.slice.call(ctabPanel.querySelectorAll('[data-ctab-btn]')) : [];
+    function showCustomizeTab(name, focus) {
+      if (!CTAB_KEYS[name]) name = 'look';
+      if (!ctabPanel) return;
+      ctabPanel.setAttribute('data-ctab-active', name);
+      ctabBtns.forEach(function (b) {
+        var on = b.getAttribute('data-ctab-btn') === name;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+      });
+      try { localStorage.setItem('whiskered-customize-tab', name); } catch (e) {}
+    }
+    ctabBtns.forEach(function (b, i) {
+      b.addEventListener('click', function () { showCustomizeTab(b.getAttribute('data-ctab-btn')); });
+      b.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); showCustomizeTab(ctabBtns[(i + d + ctabBtns.length) % ctabBtns.length].getAttribute('data-ctab-btn'), true); }
+      });
+    });
+    var savedTab = 'look'; try { savedTab = localStorage.getItem('whiskered-customize-tab') || 'look'; } catch (e) {}
+    showCustomizeTab(savedTab);
+    var resetTabBtn = document.getElementById('reset-tab');
+    if (resetTabBtn) resetTabBtn.addEventListener('click', function () {
+      var keys = CTAB_KEYS[ctabPanel.getAttribute('data-ctab-active')] || [];
+      keys.forEach(function (k) { prefs[k] = DEFAULT_PREFS[k]; });
+      commitPrefs();
+    });
     document.addEventListener('click', function (e) {
       var chip = e.target.closest('[data-mode-choice], [data-accent-choice], [data-density-choice], [data-pref], [data-theme-pick], [data-toggle], [data-reset]');
       if (!chip) return;
       if (chip.hasAttribute('data-reset')) {
-        var fresh = Object.assign({}, DEFAULT_PREFS, { favs: prefs.favs });
-        Object.keys(prefs).forEach(function (k) { delete prefs[k]; });
-        Object.assign(prefs, fresh);
+        Dialog.confirm('Reset every Customize setting to its default?', 'Reset').then(function (yes) {
+          if (!yes) return;
+          var fresh = Object.assign({}, DEFAULT_PREFS, { favs: prefs.favs });
+          Object.keys(prefs).forEach(function (k) { delete prefs[k]; });
+          Object.assign(prefs, fresh);
+          commitPrefs();
+        });
+        return;
       } else if (chip.hasAttribute('data-theme-pick')) {
         applyTheme(chip.getAttribute('data-theme-pick'));
       } else if (chip.getAttribute('data-mode-choice')) {
