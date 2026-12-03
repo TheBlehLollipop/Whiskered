@@ -3946,9 +3946,8 @@ a { transition: color .2s var(--ease), opacity .2s var(--ease), text-decoration-
     if (!host) return;
     var old = host.querySelector('.games-shelf.favs');
     /* use the live entry so covers show even for favourites saved before covers were stored */
-    var live = {};
-    allGames().forEach(function (x) { live[Links.norm(x.game.url)] = x.game; });
-    var favs = Favs.list().map(function (f) { var g = live[Links.norm(f.url)]; return g || f; });
+    Favs.refresh();
+    var favs = Favs.list().map(function (f) { return Favs.resolve(f) || f; });
     if (!favs.length) { if (old) old.remove(); return; }
     var fresh = shelf('\u2605 Your favourites', favs.length + (favs.length === 1 ? ' game' : ' games'), favs, null);
     fresh.classList.add('favs');
@@ -7741,21 +7740,49 @@ a { transition: color .2s var(--ease), opacity .2s var(--ease), text-decoration-
     function load() { return Array.isArray(prefs.favs) ? prefs.favs : []; }
     function save(v) { prefs.favs = cleanFavs(v); savePrefs(); }
     function key(u) { return Links.norm(u); }
-    function has(game) { var k = key(game.url); return load().some(function (f) { return key(f.url) === k; }); }
+    /* a game is the same game when its link only differs by the version number after "?" (new uploads bump it) */
+    function base(u) { return key(u).split(/[?#]/)[0]; }
+    function same(a, b) { return key(a) === key(b) || base(a) === base(b); }
+    function has(game) { return load().some(function (f) { return same(f.url, game.url); }); }
+    /* the game's entry as it is listed now: same link, same link without the version, or the same unique name */
+    function resolve(f) {
+      var all = allGames(), hit = null;
+      all.some(function (x) { return key(x.game.url) === key(f.url) && (hit = x.game); });
+      if (!hit) all.some(function (x) { return base(x.game.url) === base(f.url) && (hit = x.game); });
+      var name = String(f.label || '').trim().toLowerCase();
+      if (!hit && name) {
+        var urls = {}, found = [];
+        all.forEach(function (x) { if (String(x.game.label || '').trim().toLowerCase() === name && !urls[key(x.game.url)]) { urls[key(x.game.url)] = 1; found.push(x.game); } });
+        if (found.length === 1) hit = found[0];
+      }
+      return hit;
+    }
+    /* favourites keep a copy of the link they were saved with: point them at the current one */
+    function refresh() {
+      var changed = false;
+      var v = load().map(function (f) {
+        var g = resolve(f);
+        if (!g || (key(g.url) === key(f.url) && g.label === f.label && (g.img || '') === (f.img || ''))) return f;
+        changed = true;
+        return { label: g.label, url: g.url, img: g.img || f.img || '' };
+      });
+      if (changed) save(v);
+      return changed;
+    }
     /* keep every star on the page (shelves, favourites row, genre page) in step with the saved list */
     function sync() {
       var keys = {};
-      load().forEach(function (f) { keys[key(f.url)] = true; });
+      load().forEach(function (f) { keys[base(f.url)] = true; });
       document.querySelectorAll('a.itchio-placeholder-btn').forEach(function (a) {
         var b = a.querySelector('.game-fav');
         if (!b) return;
-        var on = !!keys[key(a.getAttribute('href') || '')];
+        var on = !!keys[base(a.getAttribute('href') || '')];
         b.classList.toggle('on', on);
         var l = on ? 'Remove from favourites' : 'Add to favourites'; b.title = l; b.setAttribute('aria-label', l);
       });
     }
     function toggle(game) {
-      var k = key(game.url), v = load(), n = v.filter(function (f) { return key(f.url) !== k; });
+      var v = load(), n = v.filter(function (f) { return !same(f.url, game.url); });
       if (n.length === v.length) n.unshift({ label: game.label, url: game.url, img: game.img || '' });
       save(n);
       if (typeof renderFavShelf === 'function') renderFavShelf();
@@ -7814,13 +7841,13 @@ a { transition: color .2s var(--ease), opacity .2s var(--ease), text-decoration-
     }
     function setOrder(urls) {
       var by = {};
-      load().forEach(function (f) { by[key(f.url)] = f; });
+      load().forEach(function (f) { by[base(f.url)] = f; });
       var out = [];
-      urls.forEach(function (u) { var f = by[key(u)]; if (f) { out.push(f); delete by[key(u)]; } });
+      urls.forEach(function (u) { var f = by[base(u)]; if (f) { out.push(f); delete by[base(u)]; } });
       Object.keys(by).forEach(function (k) { out.push(by[k]); });
       save(out);
     }
-    return { init: init, tools: tools, list: load, setOrder: setOrder, sync: sync };
+    return { init: init, tools: tools, list: load, setOrder: setOrder, sync: sync, refresh: refresh, resolve: resolve };
   })();
 
   var Find = (function () {
@@ -7848,7 +7875,7 @@ a { transition: color .2s var(--ease), opacity .2s var(--ease), text-decoration-
       if (!q) {
         found = all.filter(function (x) { return x.tag !== 'Game'; });
         Favs.list().slice().reverse().forEach(function (f) {
-          found.unshift({ tag: 'Fav', label: f.label, sub: 'Favourite', run: function () { window.open(f.url, '_blank', 'noopener,noreferrer'); } });
+          found.unshift({ tag: 'Fav', label: f.label, sub: 'Favourite', run: function () { window.open((Favs.resolve(f) || f).url, '_blank', 'noopener,noreferrer'); } });
         });
         var games = all.filter(function (x) { return x.tag === 'Game'; });
         if (games.length) found.unshift({ tag: 'Random', label: 'Random game', sub: 'Feeling lucky?', run: function () { var g = games[Math.floor(Math.random() * games.length)]; g.run(); } });
